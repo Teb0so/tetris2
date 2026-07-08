@@ -17,11 +17,11 @@ static void main_loop(Game *g, Window w) {
 
         // Game logic
 
-        game_drawpiece(g);
         game_fallpiece(g);
         game_topoutchecker(g);
         game_clearline(g, w);
         game_levelchecker(g);
+        game_drawpiece(g);
         game_inputhandler(g);
 
         draw(*g, w);
