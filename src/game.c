@@ -5,7 +5,7 @@
 #include "assets.h"
 #include "game.h"
 #include "common.h"
-#include "draw.h"
+#include "curses/draw.h"
 
 char randompiece() {
     const char pieces[PIECE_AMOUNT] = {'i', 'o', 'j', 'l', 's', 't', 'z'};
@@ -39,7 +39,7 @@ void game_initpiece(Game *g) {
     memset(g->piece.table, EMPTY, sizeof(g->piece.table));
 }
 
-void game_init(Game *g, int startlevel) {
+void game_init(Game *g) {
     g->score.t = 0;
     g->score.j = 0;
     g->score.z = 0;
@@ -58,7 +58,6 @@ void game_init(Game *g, int startlevel) {
     g->paused = false;
     g->frame = 0;
     g->score.score = 0;
-    g->score.level = startlevel;
     g->score.lines = 0;
 }
 
@@ -98,7 +97,7 @@ void game_clearline(Game* g, Window w) {
             if(j == 11) {
                 for(int k = OFFSET; k < COLS - 1; k++) {
                     g->table.tiles[i][k] = 0;
-                    draw(*g, w);
+                    draw_game(*g, w);
                     usleep(10000);
                     line = i;
                 }
@@ -151,8 +150,8 @@ void game_placepiece(Game *g){
 }
 
 void game_levelchecker(Game *g) {
-    if((unsigned int) g->score.lines / 10 > g->score.level) {
-        g->score.level = (unsigned int) g->score.lines / 10;
+    if(g->score.lines / 10 > g->score.level) {
+        g->score.level = g->score.lines / 10;
     }
 }
 
@@ -208,6 +207,7 @@ void game_fallpiece(Game *g) {
         if(game_checkmovement(g, 0, 1)){
             game_movepiece(g, 0, 1);
             g->frame = 0;
+            game_drawpiece(g);
         }
         else {
             game_placepiece(g);
@@ -347,4 +347,3 @@ void game_drawpiece(Game *g) {
         }
     }
 }
-

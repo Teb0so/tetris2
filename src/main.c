@@ -5,7 +5,7 @@
 #include <locale.h>
 
 #include "game.h"
-#include "draw.h"
+#include "curses/draw.h"
 
 #define FPS 60
 #define FRAME_TIME (1000000000L / FPS)
@@ -17,14 +17,10 @@ static void main_loop(Game *g, Window w) {
 
         // Game logic
 
-        game_fallpiece(g);
-        game_topoutchecker(g);
-        game_clearline(g, w);
-        game_levelchecker(g);
-        game_drawpiece(g);
-        game_inputhandler(g);
-
-        draw(*g, w);
+        switch (g->scene) {
+            case GAME: game_update(g, w); draw_game(*g, w); break;
+            case LEVEL: levelselect_update(g); levelselect_draw(*g, w); break;
+        }
 
         clock_gettime(CLOCK_MONOTONIC , &end);
         long int frame_ns = (end.tv_sec - start.tv_sec) * 1000000000L +
@@ -56,23 +52,18 @@ int levelselector() {
 int main(void) {
     Game g;
     Window w;
-    int level;
 
     setlocale(LC_CTYPE,"C-UTF-8");
 
-    do {
-        level = levelselector();
-        if (level < 0 || level > 9) {printf("Insert a valid number!\n");}
-    } while (level < 0 || level > 9);
-
-    draw_begin(&w);
-
-    if (w.rows < GAME_HEIGHT || w.cols < GAME_WIDTH) {
-        printf("[ERROR] terminal to small, resize your terminal to be at least %d X %d\n", GAME_WIDTH, GAME_HEIGHT);
-        return 0;
+    if (!draw_begin(&w)) {
+        draw_end();
+        return 1;
     }
 
-    game_init(&g, level);
+    game_init(&g);
+    g.scene = LEVEL;
+    g.score.level = 0;
+
     main_loop(&g, w);
 
     draw_end();

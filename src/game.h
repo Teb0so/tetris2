@@ -5,24 +5,27 @@
 #include "assets.h"
 #include "common.h"
 
-#define GAME_WIDTH 67
-#define GAME_HEIGHT 20
+enum {
+    GAME,
+    LEVEL,
+};
 
 typedef struct {
-    unsigned int score;
-    unsigned int level;
-    unsigned int lines;
+    int score;
+    int level;
+    int lines;
 
-    unsigned int t;
-    unsigned int j;
-    unsigned int z;
-    unsigned int o;
-    unsigned int s;
-    unsigned int l;
-    unsigned int i;
+    int t;
+    int j;
+    int z;
+    int o;
+    int s;
+    int l;
+    int i;
 } Score;
 
 typedef struct {
+    int scene;
     bool running;
     bool preview;
     bool harddrop;
@@ -33,7 +36,7 @@ typedef struct {
     Score score;
 } Game;
 
-extern void game_init(Game *g, int startlevel);
+extern void game_init(Game *g);
 extern void game_topoutchecker(Game *g);
 extern void game_initpiece(Game *g);
 extern void game_fallpiece(Game *g);

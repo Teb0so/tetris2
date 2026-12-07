@@ -2,27 +2,74 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include "draw.h"
-#include "game.h"
+#include "../game.h"
+#include "../levelselect.h"
+
+void levelselect_update(Game *g) {
+    levelselect_inputhandler(g);
+}
+
+void levelselect_drawselect(Game g, Window w) {
+    int x = g.score.level * 2;
+    int y;
+
+    if (g.score.level >= 5) x -= 10;
+    if (g.score.level < 5) y = 2; else y = 3;
+
+    mvprintw(y, 4 + x, "*");
+}
+
+void levelselect_drawlevel(Game g, Window w) {
+    mvprintw(0, 0, "Select a level:");
+    mvprintw(2, 0, "   0 1 2 3 4   ");
+    mvprintw(3, 0, "   5 6 7 8 9   ");
+}
+
+void levelselect_draw(Game g, Window w) {
+    erase();
+    levelselect_drawlevel(g, w);
+    levelselect_drawselect(g, w);
+    refresh();
+};
 
 int draw_getinput() {
     int ch = getch();
     return ch;
 };
 
-void draw_begin(Window *w) {
+int draw_begin(Window *w) {
     WINDOW* win = initscr();
     raw();
     nodelay(win, TRUE);
     curs_set(0);
     noecho();
     getmaxyx(win, w->rows, w->cols);
+
+    if (w->rows < GAME_HEIGHT || w->cols < GAME_WIDTH) {
+        draw_end();
+        printf("[ERROR] terminal to small, resize your terminal to be at least %d X %d\n", GAME_WIDTH, GAME_HEIGHT);
+        return 0;
+    }
+    else {
+        return 1;
+    }
 }
 
-void draw_end() {
+int draw_end() {
     endwin();
+    return 0;
 }
 
-void draw(Game g, Window w) {
+void game_update(Game *g, Window w) {
+        game_fallpiece(g);
+        game_topoutchecker(g);
+        game_clearline(g, w);
+        game_levelchecker(g);
+        game_drawpiece(g);
+        game_inputhandler(g);
+}
+
+void draw_game(Game g, Window w) {
     erase();
 
     draw_table(g, w);
